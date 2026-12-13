@@ -16,10 +16,13 @@ const skip = h.skipWithoutPython();
 const at = (dir, name) => path.join(dir, name);
 const presentPointers = (dir) => h.pointerNames.filter((name) => h.exists(at(dir, name)));
 
-// A project set up for the first time is asked about the planning backlog
-// after the environments. Enter takes the default, Yes.
-const ADD_PLANNING = "wait:Add a planning backlog;send:enter";
-const SKIP_PLANNING = "wait:Add a planning backlog;send:down;send:enter";
+// A project set up for the first time is asked about each half of the docs
+// route after the environments, planning first. Enter takes the default, Yes.
+// ADD_PLANNING takes the planning backlog and declines the prompt library, so
+// these tests keep asserting planning-only outcomes; SKIP declines both.
+const ADD_PLANNING = "wait:Add a planning backlog;send:enter;wait:Add a prompt library;send:down;send:enter";
+const SKIP_PLANNING =
+  "wait:Add a planning backlog;send:down;send:enter;wait:Add a prompt library;send:down;send:enter";
 
 // Everything clack prints must fit the terminal: a folded box line breaks
 // the list, and a folded note wraps mid-path. The prompt itself is excluded —

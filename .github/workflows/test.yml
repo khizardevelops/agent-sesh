@@ -15,9 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         # macos-latest is macOS 26 on Apple Silicon; macos-15-intel covers x64.
-        # windows-latest is Windows Server 2025. The Windows checkout is CRLF on
-        # purpose: that is what a Windows clone looks like.
-        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
+        # windows-latest is Windows Server 2025 (x64); windows-11-arm is the
+        # ARM64 Windows runner. The Windows checkout is CRLF on purpose: that
+        # is what a Windows clone looks like.
+        # ubuntu-latest is x64 Linux; ubuntu-24.04-arm is ARM64 Linux. Both
+        # ARM runners are free for public repositories.
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
         node: [20, 22]
     steps:
       - uses: actions/checkout@v4

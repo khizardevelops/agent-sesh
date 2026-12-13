@@ -365,7 +365,7 @@ const QUESTION = "wait:Which environments do you want to set up;send:enter;wait:
 describe("setup question on a new project", { skip }, () => {
   test("no docs/: the box says docs/ will be created, and Enter adds the backlog", () => {
     const dir = h.makeProject();
-    const r = h.pty(dir, `${QUESTION};wait:There is no docs/;send:enter;wait:Done`);
+    const r = h.pty(dir, `${QUESTION};wait:There is no docs/;send:enter;wait:Add a prompt library;send:down;send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
     assert.match(r.out, /┌ 📋 Yes — add docs\/planning\/\n│  │ A backlog that outlives sessions\./);
     assert.match(r.out, /There is no docs\/ folder yet, so agent-sesh\s+(│  │ )?creates it/);
@@ -378,7 +378,7 @@ describe("setup question on a new project", { skip }, () => {
     const dir = h.makeProject();
     h.write(path.join(dir, "docs", "intro.md"), "# Intro\n");
     const before = docsView(dir);
-    const r = h.pty(dir, `${QUESTION};wait:already exists;send:enter;wait:Done`);
+    const r = h.pty(dir, `${QUESTION};wait:already exists;send:enter;wait:Add a prompt library;send:down;send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
     assert.match(r.out, /Planning\s+not set up yet · docs\/ exists/);
     assert.match(r.out, /docs\/ already exists, so planning\/ is added\s+(│  │ )?inside it/);
@@ -390,7 +390,7 @@ describe("setup question on a new project", { skip }, () => {
     const dir = h.makeProject();
     customSetup(dir);
     const before = docsView(dir);
-    const r = h.pty(dir, `${QUESTION};wait:Everything already there;send:enter;wait:Done`);
+    const r = h.pty(dir, `${QUESTION};wait:Everything already there;send:enter;wait:Add a prompt library;send:down;send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
     assert.match(r.out, /Planning\s+docs\/planning\/ · 2\/7 files · \+3 of your own/);
     const box = r.out.replace(/\n│  │ /g, " ");
@@ -405,17 +405,22 @@ describe("setup question on a new project", { skip }, () => {
     const declined = h.makeProject();
     h.write(path.join(declined, "docs", "intro.md"), "# Intro\n");
     const before = docsView(declined);
-    const r = h.pty(declined, `${QUESTION};send:down;wait:Nothing is written to docs/;send:enter;wait:Done`);
+    const r = h.pty(declined, `${QUESTION};send:down;wait:Nothing is written to docs/;send:enter;wait:Add a prompt library;send:down;wait:Nothing is written to docs/;send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
     h.assertSameMap(assert, docsView(declined), before, "declined");
     assert.doesNotMatch(r.out, /Track ideas, bugs and human actions/);
 
     const complete = h.makeProject();
     for (const relative of ours) h.write(planning(complete, ...relative.split("/")), `# mine ${relative}\n`);
+    for (const relative of Object.keys(h.cli.promptsFiles)) {
+      h.write(path.join(complete, "docs", "prompts", ...relative.split("/")), `# mine ${relative}\n`);
+    }
     const r2 = h.pty(complete, "wait:Which environments do you want to set up;send:enter;wait:Done");
     assert.equal(r2.exit, 0, r2.out);
     assert.doesNotMatch(r2.out, /Add a planning backlog/);
+    assert.doesNotMatch(r2.out, /Add a prompt library/);
     assert.match(r2.out, /Planning\s+docs\/planning\/ · 7 files/);
+    assert.match(r2.out, /Prompts\s+docs\/prompts\/ · 2 files/);
   });
 
   test("cancelling at the question writes nothing", () => {
@@ -457,11 +462,13 @@ describe("menu entry on an existing project", { skip }, () => {
 
   test("not offered once nothing is missing", () => {
     const dir = h.makeProject();
-    assert.equal(h.run(dir, ["--uni", "--planning"]).code, 0);
+    assert.equal(h.run(dir, ["--uni", "--docs"]).code, 0);
     const r = h.pty(dir, `${MENU};send:ctrlc`);
     assert.equal(r.exit, 130, r.out);
     assert.doesNotMatch(r.out, /Add a planning backlog/);
+    assert.doesNotMatch(r.out, /Add a prompt library/);
     assert.match(r.out, /Planning\s+docs\/planning\/ · 7 files/);
+    assert.match(r.out, /Prompts\s+docs\/prompts\/ · 2 files/);
   });
 
   test("Update never writes to docs/, even with a backlog that has gaps", () => {
