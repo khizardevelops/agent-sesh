@@ -179,6 +179,11 @@ npx agent-sesh --qwen             # Qwen Code — QWEN.md
 npx agent-sesh --iflow            # iFlow CLI — IFLOW.md
 npx agent-sesh --uni --claude     # both, in one run
 
+npx agent-sesh --planning         # also add a planning backlog in docs/planning/
+npx agent-sesh --prompts          # also add a prompt library in docs/prompts/
+npx agent-sesh --docs             # both halves of the docs route
+npx agent-sesh --claude --planning
+
 npx agent-sesh --agents           # every supported agent and the file it reads
 npx agent-sesh --version          # Print the version
 npx agent-sesh --help             # Show all options
@@ -197,6 +202,8 @@ your machine — and what it changed:
 │  Location   ~/code/my-app
 │  Brain      not set up yet
 │  Pointer    none
+│  Planning   not set up yet · docs/ exists
+│  Prompts    not set up yet · docs/ exists
 │  Skills     1 installed · grill-me
 │  Agents     Claude Code, Codex, Gemini CLI, OpenCode detected
 │  Git        repository detected
@@ -210,11 +217,40 @@ your machine — and what it changed:
 │  ◻ 🟣 Qwen Code — QWEN.md
 │  ◻ ⚪ iFlow CLI — IFLOW.md
 │
+◆  Add a planning backlog in docs/planning/?
+│  ┌ 📋 Yes — add docs/planning/
+│  │ A backlog that outlives sessions. README.md is the workflow agents follow,
+│  │ ideas.md holds open ideas and planned work, bugs.md holds unpatched bugs,
+│  │ human-todo.md holds actions only a human can do or is recommended to do,
+│  │ and archive/ keeps finished items under a dated heading. .agents/handoff/
+│  │ stays the session state. docs/ already exists, so planning/ is added
+│  │ inside it: everything goes in docs/planning/. Nothing else in docs/ is
+│  │ touched.
+│  └
+│
+│  ● 📋 Yes — add docs/planning/
+│  ○ ➖ No — leave docs/ alone
+│
+◆  Add a prompt library in docs/prompts/?
+│  ┌ 📋 Yes — add docs/prompts/
+│  │ A library of ready-to-run prompt packs. README.md is the workflow agents
+│  │ follow, one folder per feature holds its prompts in run order (a shared
+│  │ 00-context.md, then 01-…, 02-…), and archive/ keeps finished packs frozen.
+│  │ .agents/handoff/ stays the session state. docs/ already exists, so
+│  │ prompts/ is added inside it: everything goes in docs/prompts/. Nothing
+│  │ else in docs/ is touched.
+│  └
+│
+│  ● 📋 Yes — add docs/prompts/
+│  ○ ➖ No — leave docs/ alone
+│
 ◇  Project brain ready in .agents/handoff/
 │
 ◇  Summary
 │
 │  .agents/handoff/   15 files created
+│  docs/planning/     7 files created
+│  docs/prompts/      2 files created
 │  AGENTS.md          created
 │  protection         read-only
 │  git hooks          post-merge, post-checkout
@@ -228,6 +264,8 @@ your machine — and what it changed:
 │  2  Fill in .agents/handoff/references/overview.md
 │  3  Keep .agents/handoff/memory/ current as you work
 │  4  Ask the AI to update .agents/handoff/ before you finish
+│  5  Track ideas, bugs and human actions in docs/planning/
+│  6  Store ready-to-run prompt packs in docs/prompts/
 │
 ┣━━━━━━━━━━━━━━──────────╌╌╌╌┄┄
 │
@@ -235,8 +273,8 @@ your machine — and what it changed:
 ```
 
 Re-running is always safe. When a project is already set up, the first question
-offers three things, with a box above them that explains in full whichever one
-the cursor is on:
+offers three things — up to five while a docs backlog could still be added — with a
+box above them that explains in full whichever one the cursor is on:
 
 - **⏫ Update** (the default — just press Enter) keeps your content and your
   pointer files and brings them up to date with this version. On a project still
@@ -246,6 +284,12 @@ the cursor is on:
 - **🔄 Change pointer files** re-opens the checklist with the pointer files you
   already have ticked: tick one more to add it, untick one to retire it.
 - **🔵 Start over** archives the brain and begins again from blank templates.
+- **📋 Add a planning backlog** (only while `docs/planning/` is missing one of
+  its files) does everything Update does, and adds the
+  [planning backlog](#-planning-backlog-optional).
+- **📋 Add a prompt library** (listed last, and only while `docs/prompts/` is
+  missing one of its files) does everything Update does, and adds the
+  [prompt library](#-prompt-library-optional).
 
 Choosing **Start over** moves the active project brain into a dated
 `.agents/handoff/archive/<timestamp>/` snapshot, including a manifest, then
@@ -271,6 +315,19 @@ non-interactive terminals, the same information prints as plain text.
 project/
 ├── AGENTS.md                 ← one pointer file per environment you tick
 ├── CLAUDE.md                 ← (CLAUDE.md, GEMINI.md, QWEN.md, IFLOW.md)
+├── docs/planning/            ← optional: the planning backlog (see below)
+│   ├── README.md
+│   ├── ideas.md
+│   ├── bugs.md
+│   ├── human-todo.md
+│   └── archive/
+│       ├── ideas.md
+│       ├── bugs.md
+│       └── human-todo.md
+├── docs/prompts/             ← optional: the prompt library (see below)
+│   ├── README.md
+│   └── archive/
+│       └── README.md
 └── .agents/
     ├── handoff/              ← everything agent-sesh owns
     │   ├── README.md
@@ -327,11 +384,12 @@ What agent-sesh guarantees about skills — every line of this is a test in `tes
 
 - **Nothing skills writes is ever touched.** Not the canonical copy in
   `.agents/skills/`, not the per-agent symlinks skills creates (`.claude/skills/…`,
-  `.windsurf/skills/…` and the rest of the 54 folders in the registry), not a
+  `.windsurf/skills/…` and the rest of the 53 folders in the registry), not a
   `--copy` install, not `skills-lock.json`. This holds through setup, switching,
   reinitialising and the upgrade migration, and it is enforced at runtime: every
   write agent-sesh makes goes through one guard that refuses any path outside
-  `.agents/handoff/`, the pointer files and the git hooks folder.
+  `.agents/handoff/`, the pointer files and the git hooks folder — plus
+  `docs/planning/` and `docs/prompts/`, only in a run that asked for them.
 - **It sees what is installed.** The Workspace note lists the skills found (and
   flags a dangling symlink), the Summary reports them preserved, and the handoff
   README and the pointer tell the agent that `.agents/skills/` holds on-demand
@@ -382,6 +440,127 @@ lose your writing:
 - A pointer that **predates agent-sesh** — a hand-written `AGENTS.md` that never mentions the brain — is backed up to `.agents/handoff/old_agent_files/` and replaced. The summary names the backup, so you can fold what matters into `.agents/handoff/`.
 
 Retiring a customised pointer whose content differs from the one you keep is reported, and its bytes are in the backup folder. Running the same command twice changes nothing. If a pointer file can't be read at all, agent-sesh stops with an error instead of guessing.
+
+---
+
+## 📋 Planning backlog (optional)
+
+`.agents/handoff/` is session state: what is true now, what is next, what just
+happened. A project also needs a **backlog** that outlives sessions — the ideas
+nobody has started, the bugs nobody has fixed, and the actions waiting on a human.
+agent-sesh can add one in `docs/planning/`. The docs route has two halves — this
+backlog and the [prompt library](#-prompt-library-optional) in `docs/prompts/` —
+and either half can be taken alone or together with the `.agents/handoff/` brain
+route, by flag (`--planning`, `--prompts`, or `--docs` for both) or by answering
+each setup question:
+
+| File | Holds |
+| --- | --- |
+| `README.md` | The workflow agents follow: read the backlog before proposing work, keep the active files to what is still open, move finished items into `archive/` under a dated heading |
+| `ideas.md` | Open ideas and planned work, in **Product**, **Technical** and **UI** sections |
+| `bugs.md` | Unpatched bugs, written for people; root causes go in `.agents/handoff/references/bugs.md` |
+| `human-todo.md` | Actions for a human, in two sections: **Only you can do this** (needs their account, credentials, device or presence) and **Recommended you do this** (an agent could, but it needs their judgment or verification). Each entry says why it is the human's and what "done" looks like |
+| `archive/ideas.md`, `archive/bugs.md`, `archive/human-todo.md` | Frozen history of shipped, rejected, fixed and completed items, newest batch first |
+
+The handoff README tells agents to read the backlog before they start work, so you
+don't have to.
+
+**It is only added when you ask.** Answer Yes to the question on a new project,
+pick **📋 Add a planning backlog** from the menu, or pass `--planning`. Update,
+Change pointer files and Start over never write to `docs/`, and Start over never
+archives the backlog: it is yours, not part of the brain. `--planning` on its own
+keeps the pointer files you already have.
+
+**It only ever adds.** Each file is created with an exclusive create, so a name
+that is already taken is never written to, whatever it holds. Nothing in `docs/`
+is moved, renamed, archived, made read-only or deleted.
+
+**Upgrading an existing backlog.** Re-running with `--planning` adds only the
+missing files, so a backlog created before `human-todo.md` existed gains
+`human-todo.md` and `archive/human-todo.md` beside your files, which are kept
+exactly as they are — including a `README.md` that does not mention them yet.
+
+| What your project has | What agent-sesh does |
+| --- | --- |
+| No `docs/` folder | Creates `docs/planning/` with all seven files |
+| `docs/` with your own documents | Adds `planning/` inside it; nothing else in `docs/` is touched |
+| An empty `docs/planning/`, or one holding other files | Adds the seven files beside what is there |
+| `docs/planning/` with your own `README.md`, `ideas.md`… | Keeps every file of yours byte for byte, adds only the missing names, and lists the ones it did not write |
+| All seven names already taken | Writes nothing, and does not offer it |
+| A file called `docs` (or `docs/planning`) | Leaves it alone, warns, and finishes the rest of the setup |
+| A `Docs/` folder | Uses it, rather than creating a second `docs/` beside it |
+
+Before you are asked anything, the Workspace note shows where the backlog stands
+(`not set up yet · docs/ exists`, `docs/planning/ · 2/7 files · +3 of your own`),
+and the question's box says exactly where the files will go.
+
+---
+
+## ⌨️ Prompt library (optional)
+
+`.agents/handoff/` remembers the session and `docs/planning/` tracks what is
+still open — but neither is where you keep a carefully written instruction you
+want to hand an agent next week. agent-sesh can add a prompt library in
+`docs/prompts/`: one folder per feature or initiative (**a prompt pack**),
+holding its prompts in the order to run them:
+
+| Path | Holds |
+| --- | --- |
+| `README.md` | The workflow agents follow: pack and file naming, run order, shared context, stop gates, and how a finished pack is archived |
+| `<pack>/` | One prompt pack — yours to create when its first prompt is written, e.g. `inception/` or `multiword-tokenisation-modifier-key/` |
+| `<pack>/00-context.md` | Optional shared context every prompt in the pack assumes; it wins on conflict |
+| `<pack>/01-<slug>-prompt.md`, `02-…` | Numbered phase prompts: alphabetical order is run order |
+| `<pack>/prompt.md` | The only prompt of a single-prompt pack |
+| `archive/README.md` | The shelf finished packs move into, whole folder and all, frozen as run |
+
+```txt
+docs/prompts/
+├── README.md          ← the workflow (scaffolded)
+├── inception/         ← a pack you create
+│   ├── README.md      ← its index: files in order, how to drive it, decisions
+│   ├── 00-context.md
+│   ├── 01-mvp-prompt.md
+│   └── 02-dashboard-prompt.md
+├── solo/
+│   └── prompt.md
+└── archive/
+    └── README.md      ← scaffolded; finished packs land beside it
+```
+
+The handoff README tells agents to read `docs/prompts/README.md` before creating
+or running a pack — and to run only the prompt you actually hand them, never a
+whole pack unasked.
+
+**It is only added when you ask.** Answer Yes to its setup question on a new
+project, pick **📋 Add a prompt library** from the menu, pass `--prompts`, or
+pass `--docs` to add it together with the planning backlog in one run. Update,
+Change pointer files and Start over never write to `docs/`, and Start over never
+archives the library: it is yours, not part of the brain. `--prompts` (and
+`--docs`) on their own keep the pointer files you already have.
+
+**It only ever adds.** Each scaffolded file is created with an exclusive create,
+so a name that is already taken is never written to, whatever it holds. Pack
+folders and prompt files are never touched by agent-sesh at all. Nothing in
+`docs/` is moved, renamed, archived, made read-only or deleted.
+
+**Upgrading an existing library.** Re-running with `--prompts` adds only the
+missing scaffold files, so a library you built by hand — packs, contexts,
+numbered prompts and all — gains its `README.md` workflow and archive shelf
+beside your files, which are kept exactly as they are.
+
+| What your project has | What agent-sesh does |
+| --- | --- |
+| No `docs/` folder | Creates `docs/prompts/` with its two files |
+| `docs/` with your own documents | Adds `prompts/` inside it; nothing else in `docs/` is touched |
+| `docs/prompts/` holding your packs, or empty | Adds the two files beside what is there |
+| `docs/prompts/` with your own `README.md`… | Keeps every file of yours byte for byte, adds only the missing names, and lists the ones it did not write |
+| Both scaffold names already taken | Writes nothing, and does not offer it |
+| A file called `docs` (or `docs/prompts`) | Leaves it alone, warns, and finishes the rest of the setup |
+| A `Docs/` folder | Uses it, rather than creating a second `docs/` beside it |
+
+Before you are asked anything, the Workspace note shows where the library stands
+(`not set up yet · docs/ exists`, `docs/prompts/ · 1/2 files · +2 of your own`),
+and the question's box says exactly where the files will go.
 
 ---
 
@@ -487,16 +666,16 @@ without a file of its own.
 | Eve | `agent/skills/` | Roo Code | `.roo/skills/` |
 | Firebender | `.agents/skills/` | Rovo Dev | `.rovodev/skills/` |
 | ForgeCode | `.forge/skills/` | Sarvam Code | `.agents/skills/` |
-| fx | `.fx/skills/` | Tabnine CLI | `.tabnine/agent/skills/` |
+| fx | `.agents/skills/` | Tabnine CLI | `.tabnine/agent/skills/` |
 | GitHub Copilot | `.agents/skills/` | Terramind | `.terramind/skills/` |
-| Goose | `.goose/skills/` | Tinycloud | `.tinycloud/skills/` |
+| Goose | `.agents/skills/` | Tinycloud | `.tinycloud/skills/` |
 | Grok Build | `.grok/skills/` | Trae | `.trae/skills/` |
 | Hermes Agent | `.hermes/skills/` | Trae CN | `.trae/skills/` |
 | IBM Bob | `.bob/skills/` | Warp | `.agents/skills/` |
 | inference.sh | `.inferencesh/skills/` | Windsurf | `.windsurf/skills/` |
 | Jazz | `.jazz/skills/` | ZCode | `.zcode/skills/` |
 | Junie | `.junie/skills/` | Zed | `.agents/skills/` |
-| Kilo Code | `.agents/skills/` | Zencoder | `.zencoder/skills/` |
+| Kilo Code | `.agents/skills/` | Zencoder | `.agents/skills/` |
 | Kimchi | `.kimchi/skills/` | Zenflow | `.zencoder/skills/` |
 
 #### Agents with a root file of their own
