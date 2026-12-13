@@ -113,7 +113,7 @@ const promptsPath = (relativePath) => path.join(promptsTarget, ...relativePath.s
 
 // ── agent ecosystem registry ──────────────────────────────────────
 //
-// Mirrors the agent table in vercel-labs/skills (src/agents.ts, v1.9.0): the
+// Mirrors the agent table in vercel-labs/skills (src/agents/definitions.ts): the
 // same 79 entries, the same project skills folders, the same install markers.
 // `npm run check:registry` diffs this list against upstream main.
 //
@@ -158,7 +158,7 @@ const agentRegistry = [
   { id: "fx", name: "fx", skillsDir: ".agents/skills", detect: ["~/.fx"] },
   { id: "gemini-cli", name: "Gemini CLI", skillsDir: ".agents/skills", detect: ["~/.gemini"], pointer: "gemini" },
   { id: "github-copilot", name: "GitHub Copilot", skillsDir: ".agents/skills", detect: ["~/.copilot"] },
-  { id: "goose", name: "Goose", skillsDir: ".goose/skills", detect: ["config/goose"] },
+  { id: "goose", name: "Goose", skillsDir: ".agents/skills", detect: ["config/goose"] },
   { id: "grok", name: "Grok Build", skillsDir: ".grok/skills", detect: ["$GROK_HOME|~/.grok"] },
   { id: "hermes-agent", name: "Hermes Agent", skillsDir: ".hermes/skills", detect: ["$HERMES_HOME|~/.hermes"] },
   { id: "inference-sh", name: "inference.sh", skillsDir: ".inferencesh/skills", detect: ["~/.inferencesh"] },
@@ -199,7 +199,7 @@ const agentRegistry = [
   { id: "windsurf", name: "Windsurf", skillsDir: ".windsurf/skills", detect: ["~/.codeium/windsurf"] },
   { id: "zed", name: "Zed", skillsDir: ".agents/skills", detect: ["config/zed", "$APPDATA/Zed", "$FLATPAK_XDG_CONFIG_HOME/zed"] },
   { id: "zcode", name: "ZCode", skillsDir: ".zcode/skills", detect: ["~/.zcode", "/Applications/ZCode.app"] },
-  { id: "zencoder", name: "Zencoder", skillsDir: ".zencoder/skills", detect: ["~/.zencoder"] },
+  { id: "zencoder", name: "Zencoder", skillsDir: ".agents/skills", detect: ["~/.zencoder"] },
   { id: "zenflow", name: "Zenflow", skillsDir: ".zencoder/skills", detect: ["~/.zencoder"] },
   { id: "neovate", name: "Neovate", skillsDir: ".neovate/skills", detect: ["~/.neovate"] },
   { id: "pochi", name: "Pochi", skillsDir: ".pochi/skills", detect: ["~/.pochi"] },

@@ -668,14 +668,14 @@ without a file of its own.
 | ForgeCode | `.forge/skills/` | Sarvam Code | `.agents/skills/` |
 | fx | `.agents/skills/` | Tabnine CLI | `.tabnine/agent/skills/` |
 | GitHub Copilot | `.agents/skills/` | Terramind | `.terramind/skills/` |
-| Goose | `.goose/skills/` | Tinycloud | `.tinycloud/skills/` |
+| Goose | `.agents/skills/` | Tinycloud | `.tinycloud/skills/` |
 | Grok Build | `.grok/skills/` | Trae | `.trae/skills/` |
 | Hermes Agent | `.hermes/skills/` | Trae CN | `.trae/skills/` |
 | IBM Bob | `.bob/skills/` | Warp | `.agents/skills/` |
 | inference.sh | `.inferencesh/skills/` | Windsurf | `.windsurf/skills/` |
 | Jazz | `.jazz/skills/` | ZCode | `.zcode/skills/` |
 | Junie | `.junie/skills/` | Zed | `.agents/skills/` |
-| Kilo Code | `.agents/skills/` | Zencoder | `.zencoder/skills/` |
+| Kilo Code | `.agents/skills/` | Zencoder | `.agents/skills/` |
 | Kimchi | `.kimchi/skills/` | Zenflow | `.zencoder/skills/` |
 
 #### Agents with a root file of their own

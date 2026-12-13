@@ -2,11 +2,11 @@
 "use strict";
 
 // Compares the agent registry inside index.js with the one in
-// vercel-labs/skills (src/agents.ts), so falling behind upstream is a
-// one-command find.
+// vercel-labs/skills (src/agents/definitions.ts; it used to live in
+// src/agents.ts), so falling behind upstream is a one-command find.
 //
 //   node scripts/check-skills-registry.js              # fetch upstream main
-//   node scripts/check-skills-registry.js agents.ts    # compare a local copy
+//   node scripts/check-skills-registry.js definitions.ts # compare a local copy
 //
 // Exits 1 on any drift: an agent added or removed upstream, or a changed
 // display name or project skills folder.
@@ -15,7 +15,7 @@ const fs = require("node:fs");
 const https = require("node:https");
 const path = require("node:path");
 
-const UPSTREAM = "https://raw.githubusercontent.com/vercel-labs/skills/main/src/agents.ts";
+const UPSTREAM = "https://raw.githubusercontent.com/vercel-labs/skills/main/src/agents/definitions.ts";
 
 function fetchText(url, redirects = 0) {
   return new Promise((resolve, reject) => {
@@ -40,25 +40,54 @@ function fetchText(url, redirects = 0) {
   });
 }
 
-// Pulls name / displayName / skillsDir out of each entry of the `agents`
-// record. The file is TypeScript, but those three fields are plain string
+// Pulls id / displayName / skillsDir out of each entry of the upstream
+// registry. The file is TypeScript, but those fields are plain string
 // literals in every entry, so a regex is enough — and it fails loudly if
-// the shape ever changes. Line comments may sit between the fields (droid
-// and pi carry one), so the gaps allow them; missing that once reported both
-// agents as removed upstream.
+// the shape ever changes. Line comments may sit between the fields, so the
+// gaps allow them; missing that once reported two agents as removed.
+//
+// Current shape (src/agents/definitions.ts): an `AGENT_SPECS` record keyed
+// by agent id, each entry opening with displayName then skillsDir and
+// carrying no `name:` field of its own. The pre-refactor shape (the old
+// src/agents.ts) had an explicit `name:` first, which is still accepted so
+// a saved local copy of either vintage parses.
 function parseUpstream(source) {
-  const gap = String.raw`,(?:\s|//[^\n]*)*`;
-  const pattern = new RegExp(
-    String.raw`name:\s*'([^']+)'${gap}displayName:\s*'([^']+)'${gap}skillsDir:\s*'([^']+)'`,
+  const gap = String.raw`,(?:\s|//[^\n]*)*`; // comma + whitespace/comments
+  const blank = String.raw`(?:\s|//[^\n]*)*`; // whitespace/comments only
+
+  // Current shape, scoped to the AGENT_SPECS record so look-alike object
+  // literals elsewhere in the file cannot be mistaken for agents.
+  const specStart = source.indexOf("AGENT_SPECS");
+  const specEnd = specStart >= 0 ? source.indexOf("\n};", specStart) : -1;
+  const scoped =
+    specStart >= 0 && specEnd > specStart ? source.slice(specStart, specEnd) : source;
+  const specPattern = new RegExp(
+    String.raw`(?:'([^']+)'|([\w-]+)):\s*\{${blank}displayName:\s*'([^']+)'${gap}skillsDir:\s*'([^']+)'`,
     "g",
   );
   const agents = [];
   let match;
-  while ((match = pattern.exec(source))) {
-    agents.push({ id: match[1], name: match[2], skillsDir: match[3] });
+  while ((match = specPattern.exec(scoped))) {
+    agents.push({ id: match[1] || match[2], name: match[3], skillsDir: match[4] });
   }
+
   if (agents.length < 50) {
-    throw new Error(`only ${agents.length} agents parsed from upstream — has agents.ts changed shape?`);
+    // Pre-refactor shape: `name:` / `displayName:` / `skillsDir:` triples.
+    const legacyPattern = new RegExp(
+      String.raw`name:\s*'([^']+)'${gap}displayName:\s*'([^']+)'${gap}skillsDir:\s*'([^']+)'`,
+      "g",
+    );
+    const legacy = [];
+    while ((match = legacyPattern.exec(source))) {
+      legacy.push({ id: match[1], name: match[2], skillsDir: match[3] });
+    }
+    if (legacy.length > agents.length) agents.push(...legacy);
+  }
+
+  if (agents.length < 50) {
+    throw new Error(
+      `only ${agents.length} agents parsed from upstream — has definitions.ts changed shape?`,
+    );
   }
   return agents;
 }
