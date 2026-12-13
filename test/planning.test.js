@@ -44,15 +44,15 @@ function customSetup(dir) {
 }
 
 describe("--planning, by docs/ state", () => {
-  test("no docs/ folder: docs/planning/ is created with the five files and nothing else", () => {
+  test("no docs/ folder: docs/planning/ is created with the seven files and nothing else", () => {
     const dir = h.makeProject();
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /Setting up Universal \(AGENTS\.md\) and a planning backlog in docs\/planning\//);
-    assert.match(r.out, /docs\/planning\/\s+5 files created/);
+    assert.match(r.out, /docs\/planning\/\s+7 files created/);
     assert.deepEqual(fs.readdirSync(path.join(dir, "docs")), ["planning"]);
-    assert.deepEqual(fs.readdirSync(planning(dir)).sort(), ["README.md", "archive", "bugs.md", "ideas.md"]);
-    assert.deepEqual(fs.readdirSync(planning(dir, "archive")).sort(), ["bugs.md", "ideas.md"]);
+    assert.deepEqual(fs.readdirSync(planning(dir)).sort(), ["README.md", "archive", "bugs.md", "human-todo.md", "ideas.md"]);
+    assert.deepEqual(fs.readdirSync(planning(dir, "archive")).sort(), ["bugs.md", "human-todo.md", "ideas.md"]);
     assertTemplates(dir, ours);
     // The backlog is the user's to edit: no protection, unlike the pointers.
     for (const relative of ours) assert.equal(h.mode(planning(dir, ...relative.split("/"))) & 0o200, 0o200, relative);
@@ -68,19 +68,19 @@ describe("--planning, by docs/ state", () => {
 
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /docs\/planning\/\s+5 files created/);
+    assert.match(r.out, /docs\/planning\/\s+7 files created/);
     assertNothingOfYoursChanged(before, docsView(dir), "existing docs/");
     assertTemplates(dir, ours);
     const added = [...docsView(dir).keys()].filter((k) => !before.has(k));
-    assert.deepEqual(added.sort(), ["docs/planning/", "docs/planning/README.md", "docs/planning/archive/", "docs/planning/archive/bugs.md", "docs/planning/archive/ideas.md", "docs/planning/bugs.md", "docs/planning/ideas.md"]);
+    assert.deepEqual(added.sort(), ["docs/planning/", "docs/planning/README.md", "docs/planning/archive/", "docs/planning/archive/bugs.md", "docs/planning/archive/human-todo.md", "docs/planning/archive/ideas.md", "docs/planning/bugs.md", "docs/planning/human-todo.md", "docs/planning/ideas.md"]);
   });
 
-  test("docs/planning/ exists but is empty: the five files go in it", () => {
+  test("docs/planning/ exists but is empty: the seven files go in it", () => {
     const dir = h.makeProject();
     fs.mkdirSync(planning(dir), { recursive: true });
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /docs\/planning\/\s+5 files created/);
+    assert.match(r.out, /docs\/planning\/\s+7 files created/);
     assertTemplates(dir, ours);
   });
 
@@ -93,10 +93,10 @@ describe("--planning, by docs/ state", () => {
 
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /docs\/planning\/\s+ready \(2 created, 3 existing\)/);
+    assert.match(r.out, /docs\/planning\/\s+ready \(3 created, 4 existing\)/);
     assertNothingOfYoursChanged(before, docsView(dir), "filled backlog");
     assert.equal(h.read(planning(dir, "ideas.md")), "# Ideas & Todo\n\n- [ ] **Mine.** sentinel\n");
-    assertTemplates(dir, ["archive/ideas.md", "archive/bugs.md"]);
+    assertTemplates(dir, ["archive/ideas.md", "archive/bugs.md", "archive/human-todo.md"]);
     assert.match(r.out, /already had 1 of these files[\s\S]*\n  ideas\.md\n/);
   });
 
@@ -114,13 +114,35 @@ describe("--planning, by docs/ state", () => {
     // Nothing archived, moved or renamed out of the way.
     assert.ok(!h.exists(path.join(dir, "docs", "archive")));
     assert.ok(!fs.readdirSync(planning(dir)).some((name) => /agent-sesh|\.bak|OLD_/i.test(name)));
-    assertTemplates(dir, ["bugs.md", "archive/ideas.md", "archive/bugs.md"]);
-    assert.match(r.out, /docs\/planning\/\s+ready \(3 created, 2 existing\)/);
+    assertTemplates(dir, ["bugs.md", "human-todo.md", "archive/ideas.md", "archive/bugs.md", "archive/human-todo.md"]);
+    assert.match(r.out, /docs\/planning\/\s+ready \(5 created, 2 existing\)/);
     assert.match(r.out, /already had 2 of these files\. They were kept\nexactly as they are, and agent-sesh's versions were not written:\n  README\.md\n  ideas\.md\n/);
     assert.match(r.out, /run npx agent-sesh --planning in an empty folder/);
   });
 
-  test("a custom setup that already uses all five names: nothing is written", () => {
+  test("a backlog from before human-todo.md: only the two new files are added, the rest is kept", () => {
+    const dir = h.makeProject();
+    const oldFiles = {
+      "README.md": "# Planning\n\nour old workflow sentinel-readme\n",
+      "ideas.md": "# Ideas & Todo\n\n- [ ] **Mine.** sentinel-ideas\n",
+      "bugs.md": "# Bugs\n\n- [ ] **Mine.** sentinel-bugs\n",
+      "archive/ideas.md": "# Archived ideas\n\nsentinel-archive-ideas\n",
+      "archive/bugs.md": "# Archived bugs\n\nsentinel-archive-bugs\n",
+    };
+    for (const [relative, content] of Object.entries(oldFiles)) {
+      h.write(planning(dir, ...relative.split("/")), content);
+    }
+    const before = docsView(dir);
+
+    const r = h.run(dir, ["--planning"]);
+    assert.equal(r.code, 0, r.out);
+    assertNothingOfYoursChanged(before, docsView(dir), "pre-human-todo backlog");
+    assertTemplates(dir, ["human-todo.md", "archive/human-todo.md"]);
+    assert.match(r.out, /docs\/planning\/\s+ready \(2 created, 5 existing\)/);
+    assert.match(r.out, /already had 5 of these files/);
+  });
+
+  test("a custom setup that already uses all seven names: nothing is written", () => {
     const dir = h.makeProject();
     for (const relative of ours) h.write(planning(dir, ...relative.split("/")), `# mine ${relative}\n`);
     const before = docsView(dir);
@@ -128,7 +150,7 @@ describe("--planning, by docs/ state", () => {
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
     h.assertSameMap(assert, docsView(dir), before, "all names taken");
-    assert.match(r.out, /docs\/planning\/\s+ready \(5 existing, 0 created\)/);
+    assert.match(r.out, /docs\/planning\/\s+ready \(7 existing, 0 created\)/);
     assert.doesNotMatch(r.out, /already had/);
   });
 
@@ -138,7 +160,7 @@ describe("--planning, by docs/ state", () => {
     const before = h.snapshot(dir);
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /docs\/planning\/\s+ready \(5 existing, 0 created\)/);
+    assert.match(r.out, /docs\/planning\/\s+ready \(7 existing, 0 created\)/);
     h.assertSameMap(assert, h.snapshot(dir), before, "second --planning run");
   });
 });
@@ -165,14 +187,14 @@ describe("--planning, when docs/ is in the way", () => {
     assert.equal(h.read(planning(dir)), "a file\n");
   });
 
-  test("docs/planning/archive is a file: the three active files are added, the archive ones are not", () => {
+  test("docs/planning/archive is a file: the four active files are added, the archive ones are not", () => {
     const dir = h.makeProject();
     h.write(planning(dir, "archive"), "a file\n");
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /docs\/planning\/\s+ready \(3 created, 0 existing\) · 2 not added/);
-    assert.match(r.out, /2 planning file\(s\) were not added:\n  docs\/planning\/archive\/ideas\.md — docs\/planning\/archive is not a folder/);
-    assertTemplates(dir, ["README.md", "ideas.md", "bugs.md"]);
+    assert.match(r.out, /docs\/planning\/\s+ready \(4 created, 0 existing\) · 3 not added/);
+    assert.match(r.out, /3 planning file\(s\) were not added:\n  docs\/planning\/archive\/ideas\.md — docs\/planning\/archive is not a folder/);
+    assertTemplates(dir, ["README.md", "ideas.md", "bugs.md", "human-todo.md"]);
     assert.equal(h.read(planning(dir, "archive")), "a file\n");
   });
 
@@ -185,7 +207,7 @@ describe("--planning, when docs/ is in the way", () => {
     assert.equal(r.code, 0, r.out);
     assert.ok(!h.exists(outside), "wrote through the symlink");
     assert.ok(fs.lstatSync(planning(dir, "ideas.md")).isSymbolicLink());
-    assert.match(r.out, /docs\/planning\/\s+ready \(4 created, 1 existing\)/);
+    assert.match(r.out, /docs\/planning\/\s+ready \(6 created, 1 existing\)/);
   });
 
   test("an existing Docs/ folder is used rather than a second docs/ beside it", (t) => {
@@ -200,9 +222,9 @@ describe("--planning, when docs/ is in the way", () => {
     h.write(path.join(dir, "Docs", "index.md"), "# Docs\n");
     const r = h.run(dir, ["--planning"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /Docs\/planning\/\s+5 files created/);
+    assert.match(r.out, /Docs\/planning\/\s+7 files created/);
     assert.ok(!h.exists(path.join(dir, "docs")), "created docs/ beside Docs/");
-    assert.match(h.read(path.join(dir, "Docs", "planning", "README.md")), /Docs\/planning\/ideas\.md {3}->/);
+    assert.match(h.read(path.join(dir, "Docs", "planning", "README.md")), /Docs\/planning\/ideas\.md\s+->/);
   });
 });
 
@@ -233,7 +255,7 @@ describe("docs/ is written to only when asked", () => {
     assert.match(r.out, /Adding a planning backlog in docs\/planning\/, keeping Claude Code \(CLAUDE\.md\) and Gemini CLI \(GEMINI\.md\)/);
     assert.deepEqual(h.pointerNames.filter((name) => h.exists(path.join(dir, name))), ["CLAUDE.md", "GEMINI.md"]);
     assert.doesNotMatch(r.out, /retired/);
-    assert.match(r.out, /docs\/planning\/\s+5 files created/);
+    assert.match(r.out, /docs\/planning\/\s+7 files created/);
   });
 
   test("--planning combines with environment flags", () => {
@@ -291,9 +313,25 @@ describe("the templates and the brain agree", () => {
 
   test("the handoff README tells agents about docs/planning/", () => {
     assert.match(h.cli.agentFiles["README.md"], /## Planning Backlog\n\nIf the project has `docs\/planning\/`/);
+    assert.match(h.cli.agentFiles["README.md"], /human-todo\.md/);
   });
 
-  test("an untouched 1.2.0 handoff README is brought up to date; an edited one is not", () => {
+  test("human-todo.md separates what only a human can do from what is recommended, and says why", () => {
+    const body = h.cli.planningFiles["human-todo.md"];
+    assert.match(body, /## Only you can do this\n/);
+    assert.match(body, /## Recommended you do this\n/);
+    assert.match(body, /\*\*Why you:\*\*/);
+    assert.match(body, /\*\*Done when:\*\*/);
+    assert.match(body, /work an agent can do/);
+
+    const workflow = h.cli.planningFiles["README.md"];
+    assert.match(workflow, /## Adding a human action\n/);
+    assert.match(workflow, /Never hand a task to the human/);
+    assert.match(workflow, /until the human confirms it is done/);
+    assert.ok(h.cli.planningFiles["archive/human-todo.md"], "archived human actions file");
+  });
+
+  test("an untouched previous handoff README is brought up to date; an edited one is not", () => {
     const dir = h.makeProject();
     assert.equal(h.run(dir, ["--uni"]).code, 0);
     h.write(h.handoff(dir, "README.md"), h.cli.legacyHandoffReadmes[0]);
@@ -354,9 +392,9 @@ describe("setup question on a new project", { skip }, () => {
     const before = docsView(dir);
     const r = h.pty(dir, `${QUESTION};wait:Everything already there;send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
-    assert.match(r.out, /Planning\s+docs\/planning\/ · 2\/5 files · \+3 of your own/);
+    assert.match(r.out, /Planning\s+docs\/planning\/ · 2\/7 files · \+3 of your own/);
     const box = r.out.replace(/\n│  │ /g, " ");
-    assert.match(box, /only the missing files are added: bugs\.md, archive\/ideas\.md, archive\/bugs\.md\./);
+    assert.match(box, /only the missing files are added: bugs\.md, human-todo\.md, archive\/ideas\.md, archive\/bugs\.md, archive\/human-todo\.md\./);
     assert.match(box, /Everything already there \(README\.md, ideas\.md\) is kept exactly as it is: never overwritten, moved or archived\./);
     assertNothingOfYoursChanged(before, docsView(dir), "interactive custom setup");
     assert.match(r.out, /kept\n│  exactly as they are/);
@@ -370,14 +408,14 @@ describe("setup question on a new project", { skip }, () => {
     const r = h.pty(declined, `${QUESTION};send:down;wait:Nothing is written to docs/;send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
     h.assertSameMap(assert, docsView(declined), before, "declined");
-    assert.doesNotMatch(r.out, /Track open ideas/);
+    assert.doesNotMatch(r.out, /Track ideas, bugs and human actions/);
 
     const complete = h.makeProject();
     for (const relative of ours) h.write(planning(complete, ...relative.split("/")), `# mine ${relative}\n`);
     const r2 = h.pty(complete, "wait:Which environments do you want to set up;send:enter;wait:Done");
     assert.equal(r2.exit, 0, r2.out);
     assert.doesNotMatch(r2.out, /Add a planning backlog/);
-    assert.match(r2.out, /Planning\s+docs\/planning\/ · 5 files/);
+    assert.match(r2.out, /Planning\s+docs\/planning\/ · 7 files/);
   });
 
   test("cancelling at the question writes nothing", () => {
@@ -413,7 +451,7 @@ describe("menu entry on an existing project", { skip }, () => {
     assert.deepEqual(h.pointerNames.filter((name) => h.exists(path.join(dir, name))), ["CLAUDE.md"]);
     assert.equal(h.read(h.handoff(dir, "memory", "state.md")), "# State\n\nmine\n");
     assertTemplates(dir, ours);
-    assert.match(r.out, /docs\/planning\/\s+5 files created/);
+    assert.match(r.out, /docs\/planning\/\s+7 files created/);
     assertFits(r.out);
   });
 
@@ -423,7 +461,7 @@ describe("menu entry on an existing project", { skip }, () => {
     const r = h.pty(dir, `${MENU};send:ctrlc`);
     assert.equal(r.exit, 130, r.out);
     assert.doesNotMatch(r.out, /Add a planning backlog/);
-    assert.match(r.out, /Planning\s+docs\/planning\/ · 5 files/);
+    assert.match(r.out, /Planning\s+docs\/planning\/ · 7 files/);
   });
 
   test("Update never writes to docs/, even with a backlog that has gaps", () => {
@@ -433,7 +471,7 @@ describe("menu entry on an existing project", { skip }, () => {
     const before = docsView(dir);
     const r = h.pty(dir, `${MENU};send:enter;wait:Done`);
     assert.equal(r.exit, 0, r.out);
-    assert.match(r.out, /Planning\s+docs\/planning\/ · 3\/5 files/);
+    assert.match(r.out, /Planning\s+docs\/planning\/ · 4\/7 files/);
     h.assertSameMap(assert, docsView(dir), before, "Update");
   });
 

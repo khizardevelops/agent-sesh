@@ -218,6 +218,7 @@ your machine — and what it changed:
 │  ┌ 📋 Yes — add docs/planning/
 │  │ A backlog that outlives sessions. README.md is the workflow agents follow,
 │  │ ideas.md holds open ideas and planned work, bugs.md holds unpatched bugs,
+│  │ human-todo.md holds actions only a human can do or is recommended to do,
 │  │ and archive/ keeps finished items under a dated heading. .agents/handoff/
 │  │ stays the session state. docs/ already exists, so planning/ is added
 │  │ inside it: everything goes in docs/planning/. Nothing else in docs/ is
@@ -232,7 +233,7 @@ your machine — and what it changed:
 ◇  Summary
 │
 │  .agents/handoff/   15 files created
-│  docs/planning/     5 files created
+│  docs/planning/     7 files created
 │  AGENTS.md          created
 │  protection         read-only
 │  git hooks          post-merge, post-checkout
@@ -246,7 +247,7 @@ your machine — and what it changed:
 │  2  Fill in .agents/handoff/references/overview.md
 │  3  Keep .agents/handoff/memory/ current as you work
 │  4  Ask the AI to update .agents/handoff/ before you finish
-│  5  Track open ideas and bugs in docs/planning/
+│  5  Track ideas, bugs and human actions in docs/planning/
 │
 ┣━━━━━━━━━━━━━━──────────╌╌╌╌┄┄
 │
@@ -297,9 +298,11 @@ project/
 │   ├── README.md
 │   ├── ideas.md
 │   ├── bugs.md
+│   ├── human-todo.md
 │   └── archive/
 │       ├── ideas.md
-│       └── bugs.md
+│       ├── bugs.md
+│       └── human-todo.md
 └── .agents/
     ├── handoff/              ← everything agent-sesh owns
     │   ├── README.md
@@ -419,15 +422,16 @@ Retiring a customised pointer whose content differs from the one you keep is rep
 
 `.agents/handoff/` is session state: what is true now, what is next, what just
 happened. A project also needs a **backlog** that outlives sessions — the ideas
-nobody has started and the bugs nobody has fixed. agent-sesh can add one in
-`docs/planning/`:
+nobody has started, the bugs nobody has fixed, and the actions waiting on a human.
+agent-sesh can add one in `docs/planning/`:
 
 | File | Holds |
 | --- | --- |
 | `README.md` | The workflow agents follow: read the backlog before proposing work, keep the active files to what is still open, move finished items into `archive/` under a dated heading |
 | `ideas.md` | Open ideas and planned work, in **Product**, **Technical** and **UI** sections |
 | `bugs.md` | Unpatched bugs, written for people; root causes go in `.agents/handoff/references/bugs.md` |
-| `archive/ideas.md`, `archive/bugs.md` | Frozen history of shipped, rejected and fixed items, newest batch first |
+| `human-todo.md` | Actions for a human, in two sections: **Only you can do this** (needs their account, credentials, device or presence) and **Recommended you do this** (an agent could, but it needs their judgment or verification). Each entry says why it is the human's and what "done" looks like |
+| `archive/ideas.md`, `archive/bugs.md`, `archive/human-todo.md` | Frozen history of shipped, rejected, fixed and completed items, newest batch first |
 
 The handoff README tells agents to read the backlog before they start work, so you
 don't have to.
@@ -442,18 +446,23 @@ keeps the pointer files you already have.
 that is already taken is never written to, whatever it holds. Nothing in `docs/`
 is moved, renamed, archived, made read-only or deleted.
 
+**Upgrading an existing backlog.** Re-running with `--planning` adds only the
+missing files, so a backlog created before `human-todo.md` existed gains
+`human-todo.md` and `archive/human-todo.md` beside your files, which are kept
+exactly as they are — including a `README.md` that does not mention them yet.
+
 | What your project has | What agent-sesh does |
 | --- | --- |
-| No `docs/` folder | Creates `docs/planning/` with all five files |
+| No `docs/` folder | Creates `docs/planning/` with all seven files |
 | `docs/` with your own documents | Adds `planning/` inside it; nothing else in `docs/` is touched |
-| An empty `docs/planning/`, or one holding other files | Adds the five files beside what is there |
+| An empty `docs/planning/`, or one holding other files | Adds the seven files beside what is there |
 | `docs/planning/` with your own `README.md`, `ideas.md`… | Keeps every file of yours byte for byte, adds only the missing names, and lists the ones it did not write |
-| All five names already taken | Writes nothing, and does not offer it |
+| All seven names already taken | Writes nothing, and does not offer it |
 | A file called `docs` (or `docs/planning`) | Leaves it alone, warns, and finishes the rest of the setup |
 | A `Docs/` folder | Uses it, rather than creating a second `docs/` beside it |
 
 Before you are asked anything, the Workspace note shows where the backlog stands
-(`not set up yet · docs/ exists`, `docs/planning/ · 2/5 files · +3 of your own`),
+(`not set up yet · docs/ exists`, `docs/planning/ · 2/7 files · +3 of your own`),
 and the question's box says exactly where the files will go.
 
 ---

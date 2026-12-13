@@ -45,8 +45,8 @@ describe("fresh project", { skip }, () => {
     assert.match(r.out, /Brain\s+not set up yet/);
     assert.match(r.out, /Pointer\s+none/);
     assert.match(r.out, /Planning\s+not set up yet · no docs\/ folder/);
-    assert.match(r.out, /docs\/planning\/\s+5 files created/);
-    assert.match(r.out, /5  Track open ideas and bugs in docs\/planning\//);
+    assert.match(r.out, /docs\/planning\/\s+7 files created/);
+    assert.match(r.out, /5  Track ideas, bugs and human actions in docs\/planning\//);
     assert.deepEqual(fs.readdirSync(path.join(dir, "docs")), ["planning"]);
     assert.match(r.out, /Skills\s+none installed/);
     assert.match(r.out, /Agents\s+none detected/);

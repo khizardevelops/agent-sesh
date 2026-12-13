@@ -365,10 +365,12 @@ files and every later session find the brain by these exact paths.
 ## Planning Backlog
 
 If the project has \`${docsDirName}/${planningDirName}/\`, that folder is its durable backlog: open
-ideas in ideas.md, unpatched bugs in bugs.md, and finished items in its
-archive/. Read ${docsDirName}/${planningDirName}/README.md, ideas.md and bugs.md before
-proposing or starting work. Session state stays in this folder; the backlog
-stays there.
+ideas in ideas.md, unpatched bugs in bugs.md, actions only a human can do — or is
+recommended to do — in human-todo.md, and finished items in its archive/. Read
+${docsDirName}/${planningDirName}/README.md, ideas.md, bugs.md and human-todo.md before
+proposing or starting work, and add to human-todo.md anything you find along the way
+that only the human can do, or that they should do instead of you. Session state stays
+in this folder; the backlog stays there.
 
 ## Outside This Folder
 
@@ -688,6 +690,86 @@ function isUntouchedTemplate(relativePath, content) {
 //
 // NEVER edit an entry here — append the outgoing README when it changes.
 const legacyHandoffReadmes = [
+  // Before human-todo.md: the planning backlog held only ideas and bugs.
+  `# ${handoffLabel}
+
+This folder is the project brain for AI agents working in this repository.
+
+## Fixed Layout — Do Not Rename, Move Or Delete
+
+Every folder and file name in here is fixed. agent-sesh, the root pointer
+files and every later session find the brain by these exact paths.
+
+- Never rename, move or delete ${memoryDirName}/, ${rulesDirName}/, ${referencesDirName}/, ${archiveDirName}/
+  or ${backupDirName}/, or any file inside them.
+- Never delete a file to clean up or start fresh, and never replace one with a
+  differently named copy. Edit the content instead; empty sections are fine.
+- If a file looks obsolete, rewrite its content and note why in
+  ${memoryDirName}/last-session.md.
+
+## Required Agent Workflow
+
+1. Read this file first.
+2. Read every other file in this folder before changing code.
+3. Keep the relevant files updated as work progresses.
+4. Before ending a session, update ${memoryDirName}/state.md, ${memoryDirName}/tasks.md,
+   and ${memoryDirName}/last-session.md.
+5. Do not read ${archiveDirName}/ by default. Open a specific snapshot only when
+   the task needs historical context.
+
+## Layout
+
+- ${memoryDirName}/: mutable session state. Expect to rewrite these as work moves.
+- ${rulesDirName}/: standing guardrails. Obey these; change them rarely and deliberately.
+- ${referencesDirName}/: project background and tracked problems. Consult as needed.
+
+## Files
+
+### ${memoryDirName}/ — session state
+
+- ${memoryDirName}/state.md: current implementation status and system shape.
+- ${memoryDirName}/pipeline.md: how work and data flow through the system end to end.
+- ${memoryDirName}/tasks.md: next actionable tasks.
+- ${memoryDirName}/last-session.md: handoff notes from the most recent session.
+- ${memoryDirName}/decisions.md: settled technical decisions and tradeoffs.
+
+### ${rulesDirName}/ — standing guardrails
+
+- ${rulesDirName}/style.md: coding and writing style preferences.
+- ${rulesDirName}/constraints.md: hard rules and limits.
+
+### ${referencesDirName}/ — background and tracked problems
+
+- ${referencesDirName}/overview.md: project intent, goals, and non-goals.
+- ${referencesDirName}/glossary.md: project-specific terms.
+- ${referencesDirName}/roadmap.md: near-future direction.
+- ${referencesDirName}/assumptions.md: what is being taken as true, and what still needs verification.
+- ${referencesDirName}/bugs.md: active defects that can be fixed within the current foundational technology.
+- ${referencesDirName}/known-issues.md: foundational technology limits that require replacement or architectural change to resolve.
+- ${referencesDirName}/commands.md: project-specific command reference.
+
+### Not part of default context
+
+- ${archiveDirName}/: historical project-brain snapshots.
+- ${backupDirName}/: backups of previous root pointer files.
+
+## Planning Backlog
+
+If the project has \`${docsDirName}/${planningDirName}/\`, that folder is its durable backlog: open
+ideas in ideas.md, unpatched bugs in bugs.md, and finished items in its
+archive/. Read ${docsDirName}/${planningDirName}/README.md, ideas.md and bugs.md before
+proposing or starting work. Session state stays in this folder; the backlog
+stays there.
+
+## Outside This Folder
+
+\`${agentsDirName}/\` is a shared folder. \`${canonicalSkillsDir}/\` holds skills installed
+with \`npx skills\` (skills.sh): on-demand instructions you load yourself when a task
+matches one. They are not session state. Anything else sitting beside
+\`${handoffDirName}/\` belongs to you or to other tools. agent-sesh never creates,
+moves, or archives any of it.
+`,
+
   // 1.2.0: before the planning backlog section. Literal folder names, for the
   // same reason as the pointer entries below.
   `# .agents/handoff
@@ -1152,10 +1234,11 @@ project brain.
 
 // ── planning backlog templates ────────────────────────────────────
 //
-// docs/planning/ is the project's durable backlog: open ideas and unpatched
-// bugs that outlive any one session, with finished items moved into its own
-// archive/. .agents/handoff/ stays the session ledger. The README is the
-// workflow agents follow; the other four are skeletons for people to fill.
+// docs/planning/ is the project's durable backlog: open ideas, unpatched
+// bugs and actions waiting on a human, all of which outlive any one session,
+// with finished items moved into its own archive/. .agents/handoff/ stays the
+// session ledger. The README is the workflow agents follow; the other six
+// are skeletons for people to fill.
 //
 // Unlike the brain, these are the user's documents from the moment they are
 // written: no layout notice, no protection, and never rewritten. When a body
@@ -1165,7 +1248,7 @@ project brain.
 const planningFiles = {
   "README.md": `# Planning
 
-How the project's active ideas and bugs are tracked, and how agents should use this folder.
+How the project's active ideas, bugs and human actions are tracked, and how agents should use this folder.
 
 ## What lives here
 
@@ -1173,14 +1256,16 @@ How the project's active ideas and bugs are tracked, and how agents should use t
 |---|---|---|
 | [\`ideas.md\`](./ideas.md) | Current, unimplemented ideas and planned work. | Yes |
 | [\`bugs.md\`](./bugs.md) | Current, unpatched bugs. | Yes |
-| [\`${archiveDirName}/\`](./${archiveDirName}/) | Frozen history of finished ideas and fixed bugs. | No |
+| [\`human-todo.md\`](./human-todo.md) | Open actions for a human: what only they can do, and what they are recommended to do instead of an agent. | Yes |
+| [\`${archiveDirName}/\`](./${archiveDirName}/) | Frozen history of finished ideas, fixed bugs and completed human actions. | No |
 | \`README.md\` | This workflow. | Rarely |
 
 Finished work does not stay here. It moves to [\`${archiveDirName}/\`](./${archiveDirName}/):
 
 \`\`\`text
-${planningLabel}/ideas.md   ->   ${planningLabel}/${archiveDirName}/ideas.md
-${planningLabel}/bugs.md    ->   ${planningLabel}/${archiveDirName}/bugs.md
+${planningLabel}/ideas.md       ->   ${planningLabel}/${archiveDirName}/ideas.md
+${planningLabel}/bugs.md        ->   ${planningLabel}/${archiveDirName}/bugs.md
+${planningLabel}/human-todo.md  ->   ${planningLabel}/${archiveDirName}/human-todo.md
 \`\`\`
 
 Planning keeps its history inside this folder, so all planning data stays together. If the project
@@ -1189,15 +1274,17 @@ history stays in \`${planningLabel}/${archiveDirName}/\`.
 
 ## The rule
 
-**The active files contain only what is still open.** If an idea ships or is rejected, or a bug is
-fixed, move it to the archive under a dated heading and delete it from the active file. Do not keep
-a done item "for history" in the active file.
+**The active files contain only what is still open.** If an idea ships or is rejected, a bug is
+fixed, or a human action is done, move it to the archive under a dated heading and delete it
+from the active file. Do not keep a done item "for history" in the active file.
 
 History is frozen. If an archived entry disagrees with an active one, the active one wins.
 
 ## Before you start
 
-1. Read [\`ideas.md\`](./ideas.md) and [\`bugs.md\`](./bugs.md) before proposing or starting work.
+1. Read [\`ideas.md\`](./ideas.md), [\`bugs.md\`](./bugs.md) and [\`human-todo.md\`](./human-todo.md)
+   before proposing or starting work. If a human action blocks the work, surface it
+   instead of working around it in silence.
 2. Check \`${handoffLabel}/${memoryDirName}/state.md\`, \`tasks.md\` and \`last-session.md\` for current session
    state. Those files are the session ledger; this folder is the durable backlog.
 3. Check \`${handoffLabel}/${referencesDirName}/bugs.md\` for agent-tracked defects with root causes.
@@ -1223,6 +1310,33 @@ History is frozen. If an archived entry disagrees with an active one, the active
 - Do not paste API keys, tokens or personal data.
 - If the bug has a known root cause, put the root cause in
   \`${handoffLabel}/${referencesDirName}/bugs.md\` and keep the active entry user-facing.
+- If fixing it needs a human action (a device, an account, a credential), also add that
+  action to \`human-todo.md\` and link the two entries.
+
+## Adding a human action
+
+Put it in \`human-todo.md\`, in the section that matches why it is the human's:
+
+- **Only you can do this** — an agent cannot do it at all. It needs the human's account,
+  credentials, payment, device, presence or legal authority: creating or verifying an
+  account, entering a secret where it belongs, approving a payment or a release,
+  testing on a physical device, signing something.
+- **Recommended you do this** — an agent could do it, but the human should: it needs
+  their judgment, taste or risk call, or verification only they can judge: choosing
+  between options, reviewing a UI or design, testing on their own machine, approving
+  a risky change.
+
+- Use \`- [ ] **Short title.**\` with the action itself in the title line (and the steps
+  or a link there, when it needs them), followed by **Why you:** and **Done when:**
+  lines. Add a **Context:** line when it unblocks an idea, a bug or a decision.
+- Always say why it is the human's and not the agent's. If an agent can simply do it,
+  do not put it here — agent work belongs in \`${handoffLabel}/${memoryDirName}/tasks.md\`,
+  ideas in \`ideas.md\` and bugs in \`bugs.md\`. Never hand a task to the human to avoid
+  doing it yourself.
+- One checkbox per concrete action. Split a bundled errand into separate items.
+- Never paste the secret itself (a token, password or key): name it and say where it
+  belongs, not what it is.
+- Do not tick a human action off, or archive it, until the human confirms it is done.
 
 ## Finishing an item
 
@@ -1230,7 +1344,8 @@ History is frozen. If an archived entry disagrees with an active one, the active
 2. Paste it into the matching archive file under today's dated heading, \`## Archived YYYY-MM-DD\`.
    The newest batch goes first: if today's heading does not exist yet, add it above the older ones.
 3. Keep enough context to understand it later: what was done, the date, and the evidence.
-4. For a rejected idea, say why it was rejected and link the evidence.
+4. For a rejected idea, say why it was rejected and link the evidence. For a completed
+   human action, say who confirmed it and link the evidence — never a secret it involved.
 5. Fix any links that pointed at the old location.
 6. Update the \`> Last reviewed: YYYY-MM-DD\` line at the top of the active file.
 
@@ -1251,7 +1366,9 @@ If something archived becomes relevant again, move it back to the active file an
 ## What not to put here
 
 - Session state, handoff notes or "what I did today": those belong in \`${handoffLabel}/\`.
-- Fixed bugs or shipped ideas: those belong in \`${planningLabel}/${archiveDirName}/\`.
+- Fixed bugs, shipped ideas or completed human actions: those belong in \`${planningLabel}/${archiveDirName}/\`.
+- Work an agent can do itself: \`${handoffLabel}/${memoryDirName}/tasks.md\`, not \`human-todo.md\`.
+- Secrets: never in any planning file. Name where a secret belongs, not its value.
 - Architecture decisions: \`${handoffLabel}/${memoryDirName}/decisions.md\`.
 - Near-future direction and priorities: \`${handoffLabel}/${referencesDirName}/roadmap.md\`.
 `,
@@ -1259,7 +1376,8 @@ If something archived becomes relevant again, move it back to the active file an
   "ideas.md": `# Ideas & Todo
 
 Current, unimplemented ideas only. Completed and rejected ideas are in
-[\`${archiveDirName}/ideas.md\`](./${archiveDirName}/ideas.md). Bugs live in [\`bugs.md\`](./bugs.md). The workflow is in
+[\`${archiveDirName}/ideas.md\`](./${archiveDirName}/ideas.md). Bugs live in [\`bugs.md\`](./bugs.md), and actions for a human in
+[\`human-todo.md\`](./human-todo.md). The workflow is in
 [\`README.md\`](./README.md).
 
 When an idea ships or is rejected, move it to the archive under a dated heading and remove it
@@ -1281,8 +1399,8 @@ from this file.
   "bugs.md": `# Bugs
 
 Current, unpatched bugs only. Fixed bugs are in [\`${archiveDirName}/bugs.md\`](./${archiveDirName}/bugs.md).
-Agent-tracked defects with root causes live in \`${handoffLabel}/${referencesDirName}/bugs.md\`. The workflow
-is in [\`README.md\`](./README.md).
+Agent-tracked defects with root causes live in \`${handoffLabel}/${referencesDirName}/bugs.md\`. Actions for a human live in
+[\`human-todo.md\`](./human-todo.md). The workflow is in [\`README.md\`](./README.md).
 
 When a bug is fixed, move it to the archive under a dated heading and remove it from this file.
 
@@ -1293,6 +1411,47 @@ When a bug is fixed, move it to the archive under a dated heading and remove it 
 <!--
 - [ ] **Short title.** What happens, what should happen, and how to reproduce it. Include the
   platform and version when they matter.
+-->
+`,
+
+  "human-todo.md": `# Human Todo
+
+Open actions for a human only. Completed actions are in
+[\`${archiveDirName}/human-todo.md\`](./${archiveDirName}/human-todo.md). Ideas live in
+[\`ideas.md\`](./ideas.md), bugs in [\`bugs.md\`](./bugs.md), and work an agent can do
+belongs in \`${handoffLabel}/${memoryDirName}/tasks.md\` — never here. The workflow is in
+[\`README.md\`](./README.md).
+
+When an action is done and the human confirms it, move it to the archive under a dated
+heading and remove it from this file.
+
+> Last reviewed: YYYY-MM-DD.
+
+## Only you can do this
+
+<!--
+An agent cannot do this at all: it needs the human's account, credentials, payment,
+device, presence or legal authority. For example: create or verify an account, enter a
+secret where it belongs, approve a payment or a release, test on a physical device.
+
+- [ ] **Short title.** The action, with the steps or a link when it needs them.
+  - **Why you:** Why an agent cannot do this.
+  - **Done when:** The observable outcome that means it is finished.
+  - **Context:** The idea, bug or decision this unblocks, if any. Never paste the secret
+    itself — name it and say where it belongs.
+-->
+
+## Recommended you do this
+
+<!--
+An agent could do this, but the human should: it needs their judgment, taste or risk
+call, or verification only they can judge. For example: choose between options, review
+a UI or design, test on their own machine, approve a risky change.
+
+- [ ] **Short title.** The action, with the steps or a link when it needs them.
+  - **Why you:** Why this is recommended for the human, rather than just handed over.
+  - **Done when:** The observable outcome that means it is finished.
+  - **Context:** The idea, bug or decision this unblocks, if any.
 -->
 `,
 
@@ -1326,6 +1485,23 @@ Newest batch first, each under a dated heading:
 ### Short title (fixed YYYY-MM-DD)
 
 What was wrong, what changed, and how the fix was verified.
+-->
+`,
+
+  [`${archiveDirName}/human-todo.md`]: `# Archived human actions
+
+> Frozen history of completed human actions from \`${planningLabel}/human-todo.md\`. Current
+> actions are in [\`${planningLabel}/human-todo.md\`](../human-todo.md).
+
+<!--
+Newest batch first, each under a dated heading:
+
+## Archived YYYY-MM-DD
+
+### Short title (done YYYY-MM-DD)
+
+What was done, who confirmed it, and the evidence. Never paste a secret that the action
+involved.
 -->
 `,
 };
@@ -3081,7 +3257,7 @@ function pathTaken(candidate) {
   }
 }
 
-// Entries in docs/planning/ that are not one of agent-sesh's five files.
+// Entries in docs/planning/ that are not one of agent-sesh's seven files.
 // Only shown in the Workspace row, so the user sees their own setup counted.
 function countOwnPlanningEntries() {
   const ours = new Set(Object.keys(planningFiles));
@@ -3178,7 +3354,8 @@ function canOfferPlanning(inspection) {
 function describePlanningChoice(inspection) {
   const what =
     "A backlog that outlives sessions. README.md is the workflow agents follow, ideas.md " +
-    "holds open ideas and planned work, bugs.md holds unpatched bugs, and archive/ keeps " +
+    "holds open ideas and planned work, bugs.md holds unpatched bugs, human-todo.md holds actions " +
+    "only a human can do or is recommended to do, and archive/ keeps " +
     `finished items under a dated heading. ${handoffLabel}/ stays the session state.`;
 
   if (!inspection.docsExists) {
@@ -4279,7 +4456,7 @@ function nextSteps(fileNames, { planning = false } = {}) {
     `${cyan("3")}  Keep ${bold(`${handoffLabel}/${memoryDirName}/`)} current as you work`,
     `${cyan("4")}  Ask the AI to update ${bold(`${handoffLabel}/`)} before you finish`,
     ...(planning
-      ? [`${cyan("5")}  Track open ideas and bugs in ${bold(`${planningLabel}/`)}`]
+      ? [`${cyan("5")}  Track ideas, bugs and human actions in ${bold(`${planningLabel}/`)}`]
       : []),
   ].join("\n");
 }
@@ -4338,9 +4515,9 @@ const HELP_TEXT = [
   "",
   `${bold("Planning")}  ${grey("combines with the flags above")}`,
   `  ${PLANNING_FLAG.padEnd(15)} Also add a planning backlog in ${planningLabel}/: README.md (the`,
-  "                  workflow agents follow), ideas.md, bugs.md and archive/. Creates",
-  `                  ${docsName}/ if it is missing. Only adds files: anything already there`,
-  "                  is kept as it is. On its own, keeps the pointer files you have.",
+  "                  workflow agents follow), ideas.md, bugs.md, human-todo.md and",
+  `                  archive/. Creates ${docsName}/ if it is missing. Only adds files:`,
+  "                  anything already there is kept as it is. On its own, keeps the pointer files you have.",
   "",
   bold("Other"),
   "  --agents        List every supported agent and the pointer file it reads",
